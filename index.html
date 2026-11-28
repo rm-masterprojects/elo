@@ -701,10 +701,10 @@
       dados += fieldText('ovNome', 'Nome e sobrenome *', state.ovNome, 'text', 'autocomplete="name"');
       dados += fieldText('ovApelido', 'Apelido (opcional)', state.ovApelido, 'text', 'autocomplete="nickname"');
     }
-    dados += fieldText('ovLocal', 'Local (cidade, estado) *', state.ovLocal, 'text', 'placeholder="Ex.: São José dos Campos, SP"');
+    dados += fieldText('ovLocal', 'Local (Cidade, Estado) *', state.ovLocal, 'text', 'placeholder="Ex.: São José dos Campos, SP"');
     dados += '<div class="grid gap-5 sm:grid-cols-2">' +
       fieldText('ovEmail', 'E-mail *', state.ovEmail, 'email', 'autocomplete="email" inputmode="email"') +
-      fieldText('ovTelefone', 'Telefone *', state.ovTelefone, 'tel', 'autocomplete="tel" inputmode="tel"') + '</div>';
+      fieldText('ovTelefone', 'Número de telefone *', state.ovTelefone, 'tel', 'autocomplete="tel" inputmode="tel"') + '</div>';
     dados += fieldText('ovSite', siteLabel, state.ovSite, 'url', 'inputmode="url"');
     html += card(dados);
 
