@@ -497,7 +497,7 @@
     menuOpen: false,
     ovStage: 'closed', ovType: 'voluntario', ovErrors: false,
     ovNome: '', ovNomeOrg: '', ovCnpj: '', ovLocal: '', ovEmail: '', ovTelefone: '', ovSite: '',
-    ovCats: {}, ovExp: '', ovMotivo: '', ovAtencao: '', ovApelido: '', ovComoEncontrou: '', ovFeedback: '',
+    ovCats: {}, ovExp: '', ovMotivo: '', ovAtencao: '', ovApelido: '', ovBad: {}, ovHp: '', ovComoEncontrou: '', ovFeedback: '',
     ovCountdown: 5
   };
   var ovTimer = null;
@@ -530,7 +530,7 @@
     state.ovErrors = false;
     state.ovNome = ''; state.ovNomeOrg = ''; state.ovCnpj = ''; state.ovLocal = '';
     state.ovEmail = ''; state.ovTelefone = ''; state.ovSite = '';
-    state.ovCats = {}; state.ovExp = ''; state.ovMotivo = ''; state.ovAtencao = ''; state.ovApelido = ''; state.ovComoEncontrou = ''; state.ovFeedback = '';
+    state.ovCats = {}; state.ovExp = ''; state.ovMotivo = ''; state.ovAtencao = ''; state.ovApelido = ''; state.ovBad = {}; state.ovHp = ''; state.ovComoEncontrou = ''; state.ovFeedback = '';
     state.ovIdade = false;
     renderOverlay();
     document.body.style.overflow = 'hidden';
@@ -554,13 +554,21 @@
     var required = [state.ovNome, state.ovLocal, state.ovEmail, state.ovTelefone, state.ovExp, state.ovMotivo];
     if (isOng) { required = required.concat([state.ovNomeOrg, state.ovCnpj]); } else { required.push(state.ovComoEncontrou); }
     var missing = required.some(function (v) { return !v || !String(v).trim(); }) || catSelected.length === 0 || (!isOng && !state.ovIdade);
-    if (missing) {
-      state.ovErrors = true;
+    var bad = {};
+    var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(state.ovEmail).trim());
+    if (state.ovEmail && !emailOk) { bad.ovEmail = 'Digite um e-mail válido, como nome@exemplo.com.'; }
+    var telDigitos = String(state.ovTelefone).replace(/\D/g, '');
+    if (state.ovTelefone && (telDigitos.length < 10 || telDigitos.length > 13)) { bad.ovTelefone = 'Digite um telefone com DDD, como (12) 99999-9999.'; }
+    if (isOng && state.ovCnpj && String(state.ovCnpj).replace(/\D/g, '').length !== 14) { bad.ovCnpj = 'O CNPJ tem 14 números.'; }
+    if (missing || Object.keys(bad).length) {
+      state.ovErrors = missing;
+      state.ovBad = bad;
       renderOverlay();
-      var alertEl = document.querySelector('#overlay [role="alert"]');
+      var alertEl = document.querySelector('#overlay [role="alert"]') || document.querySelector('#overlay [data-bad]');
       if (alertEl) { alertEl.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
       return;
     }
+    state.ovBad = {};
 
     var params = [];
     var add = function (id, val) { if (val) { params.push('entry.' + id + '=' + encodeURIComponent(val)); } };
@@ -598,12 +606,12 @@
     }
     var endpoint = 'https://docs.google.com/forms/d/e/' + formId + '/formResponse';
     try {
-      fetch(endpoint, {
+      if (!state.ovHp) { fetch(endpoint, {
         method: 'POST',
         mode: 'no-cors',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: params.join('&')
-      }).catch(function () {});
+      }).catch(function () {}); }
     } catch (e) {}
 
     if (ovTimer) { clearInterval(ovTimer); }
@@ -666,7 +674,8 @@
 
     function fieldText(id, label, value, type, extra) {
       return '<label class="' + LABEL_CLS + '">' + esc(label) +
-        '<input type="' + (type || 'text') + '" data-field="' + id + '" value="' + esc(value) + '" class="' + INPUT_CLS + '" ' + (extra || '') + ' /></label>';
+        '<input type="' + (type || 'text') + '" data-field="' + id + '" value="' + esc(value) + '" class="' + INPUT_CLS + '" ' + (state.ovBad && state.ovBad[id] ? 'aria-invalid="true" ' : '') + (extra || '') + ' />' +
+        (state.ovBad && state.ovBad[id] ? '<span data-bad role="status" class="text-[13px] font-medium text-amber-ink">' + esc(state.ovBad[id]) + '</span>' : '') + '</label>';
     }
     function card(inner) {
       return '<div class="flex flex-col gap-5 rounded-2xl bg-white p-5 shadow-soft sm:p-7">' + inner + '</div>';
@@ -727,6 +736,7 @@
     mais += '</select>' + icon('chevron-down', 'pointer-events-none absolute right-3.5 top-1/2 size-5 -translate-y-1/2 text-muted') + '</span></label>';
     mais += '<label class="' + LABEL_CLS + '">Feedback ou algo que não encontrou (opcional)<textarea data-field="ovFeedback" rows="2" class="' + AREA_CLS + '">' + esc(state.ovFeedback) + '</textarea></label>';
     html += card(mais);
+    html += '<div aria-hidden="true" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden"><label>Deixe em branco<input type="text" tabindex="-1" autocomplete="off" data-field="ovHp" value="" /></label></div>';
 
     html += '<p class="flex items-start gap-2.5 text-sm leading-relaxed text-muted">' + icon('shield-check', 'mt-0.5 size-5 shrink-0 text-leaf') + '<span>Aqui seus dados estão protegidos e serão tratados conforme a norma LGPD (Lei Geral de Proteção de Dados Pessoais, Lei nº 13.709/2018).' +
       (isOng ? '' : ' Por favor conclua o preenchimento deste formulário para que possamos lhe direcionar para o segmento voluntariado desejado.') + '</span></p>';
