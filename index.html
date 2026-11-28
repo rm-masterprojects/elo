@@ -545,7 +545,8 @@
     updateMobileBar();
   }
   // Confirmação de idade (voluntários). Quando a pergunta existir no Google Forms, coloque aqui o número do entry.
-  var VOL_IDADE_ENTRY = null;
+  var VOL_IDADE_ENTRY = '1177436323';
+  var VOL_IDADE_VALOR = 'Sim';
   var VOL_IDADE_TEXTO = 'Tenho 18 anos ou mais';
   function submitOverlay() {
     var isOng = state.ovType === 'ong';
@@ -591,7 +592,7 @@
       add(1935206665, state.ovMotivo);
       add(324271424, state.ovComoEncontrou);
       add(1106309712, state.ovFeedback);
-      if (VOL_IDADE_ENTRY) { add(VOL_IDADE_ENTRY, VOL_IDADE_TEXTO); }
+      if (VOL_IDADE_ENTRY) { add(VOL_IDADE_ENTRY, VOL_IDADE_VALOR); }
     }
     var endpoint = 'https://docs.google.com/forms/d/e/' + formId + '/formResponse';
     try {
