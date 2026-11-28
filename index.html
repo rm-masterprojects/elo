@@ -734,7 +734,7 @@
       mais += '<option value="' + esc(opt) + '" ' + (state.ovComoEncontrou === opt ? 'selected' : '') + '>' + esc(opt) + '</option>';
     });
     mais += '</select>' + icon('chevron-down', 'pointer-events-none absolute right-3.5 top-1/2 size-5 -translate-y-1/2 text-muted') + '</span></label>';
-    mais += '<label class="' + LABEL_CLS + '">Feedback ou algo que não encontrou (opcional)<textarea data-field="ovFeedback" rows="2" class="' + AREA_CLS + '">' + esc(state.ovFeedback) + '</textarea></label>';
+    mais += '<label class="' + LABEL_CLS + '">Dê-nos um feedback de como foi a sua experiência até aqui, e caso não tenha encontrado o que procura, por favor nos informe. (opcional)<textarea data-field="ovFeedback" rows="2" class="' + AREA_CLS + '">' + esc(state.ovFeedback) + '</textarea></label>';
     html += card(mais);
     html += '<div aria-hidden="true" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden"><label>Deixe em branco<input type="text" tabindex="-1" autocomplete="off" data-field="ovHp" value="" /></label></div>';
 
