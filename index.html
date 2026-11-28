@@ -497,7 +497,7 @@
     menuOpen: false,
     ovStage: 'closed', ovType: 'voluntario', ovErrors: false,
     ovNome: '', ovNomeOrg: '', ovCnpj: '', ovLocal: '', ovEmail: '', ovTelefone: '', ovSite: '',
-    ovCats: {}, ovExp: '', ovMotivo: '', ovAtencao: '', ovComoEncontrou: '', ovFeedback: '',
+    ovCats: {}, ovExp: '', ovMotivo: '', ovAtencao: '', ovApelido: '', ovComoEncontrou: '', ovFeedback: '',
     ovCountdown: 5
   };
   var ovTimer = null;
@@ -530,7 +530,7 @@
     state.ovErrors = false;
     state.ovNome = ''; state.ovNomeOrg = ''; state.ovCnpj = ''; state.ovLocal = '';
     state.ovEmail = ''; state.ovTelefone = ''; state.ovSite = '';
-    state.ovCats = {}; state.ovExp = ''; state.ovMotivo = ''; state.ovAtencao = ''; state.ovComoEncontrou = ''; state.ovFeedback = '';
+    state.ovCats = {}; state.ovExp = ''; state.ovMotivo = ''; state.ovAtencao = ''; state.ovApelido = ''; state.ovComoEncontrou = ''; state.ovFeedback = '';
     state.ovIdade = false;
     renderOverlay();
     document.body.style.overflow = 'hidden';
@@ -593,6 +593,7 @@
       add(324271424, state.ovComoEncontrou);
       add(1106309712, state.ovFeedback);
       add(1652602141, state.ovAtencao);
+      add(581749298, state.ovApelido);
       if (VOL_IDADE_ENTRY) { add(VOL_IDADE_ENTRY, VOL_IDADE_VALOR); }
     }
     var endpoint = 'https://docs.google.com/forms/d/e/' + formId + '/formResponse';
@@ -689,6 +690,7 @@
       dados += fieldText('ovNome', 'Seu nome e sobrenome (quem está cadastrando) *', state.ovNome, 'text', 'autocomplete="name"');
     } else {
       dados += fieldText('ovNome', 'Nome e sobrenome *', state.ovNome, 'text', 'autocomplete="name"');
+      dados += fieldText('ovApelido', 'Apelido (opcional)', state.ovApelido, 'text', 'autocomplete="nickname"');
     }
     dados += fieldText('ovLocal', 'Local (cidade, estado) *', state.ovLocal, 'text', 'placeholder="Ex.: São José dos Campos, SP"');
     dados += '<div class="grid gap-5 sm:grid-cols-2">' +
