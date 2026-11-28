@@ -239,7 +239,7 @@
       </div>
       <div class="mt-6 flex flex-col gap-4 rounded-2xl bg-mint p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <p class="max-w-xl text-[15px] text-ink">Não encontrou o que precisa? Cadastre a sua necessidade e a equipe procura quem possa ajudar.</p>
-        <button type="button" data-action="openVol" class="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-5 font-semibold text-ink shadow-soft transition hover:shadow-lift">
+        <button type="button" data-action="openNeed" class="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-5 font-semibold text-ink shadow-soft transition hover:shadow-lift">
           <i data-lucide="message-square-plus" class="size-4"></i>Cadastrar minha necessidade
         </button>
       </div>
@@ -498,6 +498,7 @@
     ovStage: 'closed', ovType: 'voluntario', ovErrors: false,
     ovNome: '', ovNomeOrg: '', ovCnpj: '', ovLocal: '', ovEmail: '', ovTelefone: '', ovSite: '',
     ovCats: {}, ovExp: '', ovMotivo: '', ovAtencao: '', ovApelido: '', ovBad: {}, ovHp: '', ovComoEncontrou: '', ovFeedback: '',
+    ovQuem: '', ovPrazo: '', ovAut: false,
     ovCountdown: 5
   };
   var ovTimer = null;
@@ -531,7 +532,7 @@
     state.ovNome = ''; state.ovNomeOrg = ''; state.ovCnpj = ''; state.ovLocal = '';
     state.ovEmail = ''; state.ovTelefone = ''; state.ovSite = '';
     state.ovCats = {}; state.ovExp = ''; state.ovMotivo = ''; state.ovAtencao = ''; state.ovApelido = ''; state.ovBad = {}; state.ovHp = ''; state.ovComoEncontrou = ''; state.ovFeedback = '';
-    state.ovIdade = false;
+    state.ovIdade = false; state.ovQuem = ''; state.ovPrazo = ''; state.ovAut = false;
     renderOverlay();
     document.body.style.overflow = 'hidden';
     document.getElementById('overlay').scrollTop = 0;
@@ -545,16 +546,22 @@
     updateMobileBar();
   }
   // Confirmação de idade (voluntários). Quando a pergunta existir no Google Forms, coloque aqui o número do entry.
+  // Formulário de necessidades ("Cadastrar minha necessidade"): respostas vão para o Google Forms próprio.
+  var NEED_FORM_ID = '1FAIpQLScY7M3JWUd1WNfFScXb0MRrew8TmLhucJE_rxFAhqetM1IcEg';
+  var NEED_QUEM = ['Eu mesmo(a)', 'Minha família', 'Uma organização ou grupo', 'Outra pessoa'];
+  var NEED_PRAZO = ['Com urgência', 'Em até 3 meses', 'A partir de 6 meses ou mais', 'Sem prazo definido'];
   var VOL_IDADE_ENTRY = '1177436323';
   var VOL_IDADE_VALOR = 'Sim';
   var VOL_IDADE_TEXTO = 'Tenho 18 anos ou mais';
   function submitOverlay() {
     var isOng = state.ovType === 'ong';
+    var isNeed = state.ovType === 'necessidade';
     var catSelected = Object.keys(state.ovCats).filter(function (k) { return state.ovCats[k]; });
-    var required = [state.ovNome, state.ovLocal, state.ovEmail, state.ovTelefone, state.ovExp, state.ovMotivo];
+    var required = [state.ovNome, state.ovLocal, state.ovEmail, state.ovTelefone, state.ovMotivo];
+    if (isNeed) { required = required.concat([state.ovQuem, state.ovPrazo]); } else { required.push(state.ovExp); }
     required.push(state.ovComoEncontrou);
     if (isOng) { required = required.concat([state.ovNomeOrg, state.ovCnpj]); }
-    var missing = required.some(function (v) { return !v || !String(v).trim(); }) || catSelected.length === 0 || (!isOng && !state.ovIdade);
+    var missing = required.some(function (v) { return !v || !String(v).trim(); }) || catSelected.length === 0 || (!isOng && !isNeed && !state.ovIdade) || (isNeed && !state.ovAut);
     var bad = {};
     var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(state.ovEmail).trim());
     if (state.ovEmail && !emailOk) { bad.ovEmail = 'Digite um e-mail válido, como nome@exemplo.com.'; }
@@ -589,6 +596,20 @@
       add(1764284648, state.ovMotivo);
       add(1935206665, state.ovComoEncontrou);
       add(200103194, state.ovFeedback);
+    } else if (isNeed) {
+      formId = NEED_FORM_ID;
+      add(1781500597, state.ovNome);
+      add(581749298, state.ovApelido);
+      add(1333402015, state.ovLocal);
+      add(1640447617, state.ovEmail);
+      add(297979220, state.ovTelefone);
+      add(951279564, state.ovQuem);
+      catSelected.forEach(function (c) { add(1461957112, CAT_LABELS_FORM[c]); });
+      add(1078004677, state.ovMotivo);
+      add(516972929, state.ovPrazo);
+      add(324271424, state.ovComoEncontrou);
+      add(1106309712, state.ovFeedback);
+      add(448749469, 'Sim');
     } else {
       formId = VOL_FORM_ID;
       expLabels = { a: 'Sim, ao menos uma experiência anterior.', b: 'Sim, algumas experiências anteriores.', c: 'Sim, muitas experiências anteriores.', d: 'Não possuo nenhuma experiência anterior como voluntariado.' };
@@ -682,6 +703,7 @@
     function card(inner) {
       return '<div class="flex flex-col gap-5 rounded-2xl bg-white p-5 shadow-soft sm:p-7">' + inner + '</div>';
     }
+    if (state.ovType === 'necessidade') { renderNeedOverlay(el, brand, fieldText, card, formIcons); return; }
 
     var html = '<div class="sticky top-0 z-10 border-b border-line bg-paper/90 backdrop-blur-md">' +
       '<div class="mx-auto flex h-16 max-w-2xl items-center justify-between px-4 sm:px-6">' +
@@ -768,6 +790,90 @@
     });
     el.querySelectorAll('[data-exp]').forEach(function (input) {
       input.addEventListener('change', function () { state.ovExp = input.getAttribute('data-exp'); });
+    });
+    refreshIcons();
+  }
+
+  // ---------- Overlay: cadastrar minha necessidade ----------
+  function renderNeedOverlay(el, brand, fieldText, card, formIcons) {
+    var CHOICE_CLS = 'flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-paper/60 p-3.5 text-[15px] leading-snug transition has-[:checked]:border-leaf has-[:checked]:bg-mint';
+    function radios(legend, name, attr, options, current) {
+      var out = '<fieldset class="flex flex-col gap-3"><legend class="mb-3 text-sm font-semibold">' + esc(legend) + ' *</legend><div class="grid gap-2">';
+      options.forEach(function (opt) {
+        out += '<label class="' + CHOICE_CLS + '"><input type="radio" name="' + name + '" ' + attr + '="' + esc(opt) + '" ' + (current === opt ? 'checked' : '') +
+          ' class="mt-0.5 size-5 shrink-0 accent-[#10291F]" /><span>' + esc(opt) + '</span></label>';
+      });
+      return out + '</div></fieldset>';
+    }
+
+    var html = '<div class="sticky top-0 z-10 border-b border-line bg-paper/90 backdrop-blur-md">' +
+      '<div class="mx-auto flex h-16 max-w-2xl items-center justify-between px-4 sm:px-6">' +
+      '<button type="button" data-action="closeOverlay" class="-ml-2 inline-flex h-11 items-center gap-1.5 rounded-xl px-2 font-semibold text-ink hover:bg-white">' + icon('arrow-left', 'size-5') + 'Voltar</button>' +
+      brand + '</div></div>';
+    html += '<div class="mx-auto max-w-2xl px-4 pb-16 pt-8 sm:px-6 sm:pt-12">';
+    html += '<span class="grid size-12 place-items-center rounded-2xl bg-amber-soft text-amber-ink">' + icon('message-square-plus', 'size-6') + '</span>';
+    html += '<h2 class="mt-4 font-display text-[34px] font-bold leading-tight tracking-[-0.02em] sm:text-4xl">Registrar necessidade</h2>';
+    html += '<p class="mt-2 max-w-lg text-pretty text-muted">Conte do que você precisa e a equipe procura quem possa ajudar.</p>';
+    html += '<div class="mt-8 flex flex-col gap-4">';
+
+    var dados = '<h3 class="flex items-center gap-2 text-base font-semibold">' + icon('user-round', 'size-4 text-leaf') + 'Seus dados</h3>';
+    dados += fieldText('ovNome', 'Nome e sobrenome *', state.ovNome, 'text', 'autocomplete="name"');
+    dados += fieldText('ovApelido', 'Apelido (opcional)', state.ovApelido, 'text', 'autocomplete="nickname"');
+    dados += fieldText('ovLocal', 'Local (Cidade, Estado) *', state.ovLocal, 'text', 'placeholder="Ex.: São José dos Campos, SP"');
+    dados += '<div class="grid gap-5 sm:grid-cols-2">' +
+      fieldText('ovEmail', 'E-mail *', state.ovEmail, 'email', 'autocomplete="email" inputmode="email"') +
+      fieldText('ovTelefone', 'Número de telefone *', state.ovTelefone, 'tel', 'autocomplete="tel" inputmode="tel"') + '</div>';
+    html += card(dados);
+
+    html += card(radios('Quem precisa de ajuda?', 'ov-quem', 'data-quem', NEED_QUEM, state.ovQuem));
+
+    var cats = '<fieldset class="flex flex-col gap-3"><legend class="mb-3 text-sm font-semibold">Que tipo de apoio você procura? *</legend><div class="grid gap-2">';
+    CAT_DEFS_FORM.forEach(function (c) {
+      var checked = !!state.ovCats[c.id];
+      cats += '<label class="' + CHOICE_CLS + '">' +
+        '<input type="checkbox" data-cat="' + c.id + '" ' + (checked ? 'checked' : '') + ' class="mt-0.5 size-5 shrink-0 accent-[#10291F]" />' +
+        '<span class="flex items-start gap-2">' + icon(formIcons[c.id] || 'circle', 'size-4 mt-0.5 shrink-0 text-leaf') + '<span>' + esc(c.label) + '</span></span></label>';
+    });
+    html += card(cats + '</div></fieldset>');
+
+    var mais = '<label class="' + LABEL_CLS + '">Conte do que você precisa *<textarea data-field="ovMotivo" rows="4" class="' + AREA_CLS + '">' + esc(state.ovMotivo) + '</textarea></label>';
+    mais += radios('Para quando você precisa?', 'ov-prazo', 'data-prazo', NEED_PRAZO, state.ovPrazo);
+    mais += '<label class="' + LABEL_CLS + '">Como você nos encontrou? *<span class="relative"><select data-field="ovComoEncontrou" class="' + INPUT_CLS + ' appearance-none pr-10"><option value="">Selecione</option>';
+    FIND_OPTIONS.forEach(function (opt) {
+      mais += '<option value="' + esc(opt) + '" ' + (state.ovComoEncontrou === opt ? 'selected' : '') + '>' + esc(opt) + '</option>';
+    });
+    mais += '</select>' + icon('chevron-down', 'pointer-events-none absolute right-3.5 top-1/2 size-5 -translate-y-1/2 text-muted') + '</span></label>';
+    mais += '<label class="' + LABEL_CLS + '">Dê-nos um feedback de como foi a sua experiência até aqui, e caso não tenha encontrado o que procura, por favor nos informe. (opcional)<textarea data-field="ovFeedback" rows="2" class="' + AREA_CLS + '">' + esc(state.ovFeedback) + '</textarea></label>';
+    html += card(mais);
+    html += '<div aria-hidden="true" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden"><label>Deixe em branco<input type="text" tabindex="-1" autocomplete="off" data-field="ovHp" value="" /></label></div>';
+
+    html += '<p class="flex items-start gap-2.5 text-sm leading-relaxed text-muted">' + icon('shield-check', 'mt-0.5 size-5 shrink-0 text-leaf') + '<span>Aqui seus dados estão protegidos e serão tratados conforme a norma LGPD (Lei Geral de Proteção de Dados Pessoais, Lei nº 13.709/2018).</span></p>';
+    html += '<label class="flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-white p-4 text-[15px] font-semibold leading-snug text-ink transition has-[:checked]:border-leaf has-[:checked]:bg-mint">' +
+      '<input type="checkbox" data-aut ' + (state.ovAut ? 'checked' : '') + ' class="mt-0.5 size-5 shrink-0 accent-[#10291F]" /><span>Autorizo que a equipe use meus dados para entrar em contato e procurar ajuda. *</span></label>';
+    if (state.ovErrors) {
+      html += '<p role="alert" class="flex items-start gap-2.5 rounded-xl bg-amber-soft p-4 text-sm font-semibold text-amber-ink">' + icon('circle-alert', 'size-5 shrink-0') + 'Preencha os campos obrigatórios (marcados com *), escolha pelo menos um tipo de apoio e autorize o uso dos dados antes de enviar.</p>';
+    }
+    html += '<button type="button" data-action="submitOverlay" class="mt-2 inline-flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-ink px-8 text-base font-semibold text-white shadow-soft transition hover:bg-ink-soft sm:w-auto sm:self-start">' + icon('send', 'size-5') + 'Enviar necessidade</button>';
+    html += '<p class="text-[13px] text-muted">Ao enviar, o pedido já é registrado, sem mais nenhum passo.</p>';
+    html += '</div></div>';
+    el.innerHTML = html;
+
+    el.querySelectorAll('[data-field]').forEach(function (input) {
+      var key = input.getAttribute('data-field');
+      var evt = input.tagName === 'SELECT' ? 'change' : 'input';
+      input.addEventListener(evt, function () { state[key] = input.value; });
+    });
+    el.querySelectorAll('[data-cat]').forEach(function (input) {
+      input.addEventListener('change', function () { state.ovCats[input.getAttribute('data-cat')] = input.checked; });
+    });
+    el.querySelectorAll('[data-quem]').forEach(function (input) {
+      input.addEventListener('change', function () { state.ovQuem = input.getAttribute('data-quem'); });
+    });
+    el.querySelectorAll('[data-prazo]').forEach(function (input) {
+      input.addEventListener('change', function () { state.ovPrazo = input.getAttribute('data-prazo'); });
+    });
+    el.querySelectorAll('[data-aut]').forEach(function (input) {
+      input.addEventListener('change', function () { state.ovAut = input.checked; });
     });
     refreshIcons();
   }
@@ -996,6 +1102,7 @@
     if (!el) { return; }
     var action = el.getAttribute('data-action');
     if (action === 'openVol') { openOverlay('voluntario'); }
+    else if (action === 'openNeed') { openOverlay('necessidade'); }
     else if (action === 'openOng') { openOverlay('ong'); }
     else if (action === 'closeOverlay') { closeOverlay(); }
     else if (action === 'submitOverlay') { submitOverlay(); }
