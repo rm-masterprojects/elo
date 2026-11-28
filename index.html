@@ -552,7 +552,7 @@
     var isOng = state.ovType === 'ong';
     var catSelected = Object.keys(state.ovCats).filter(function (k) { return state.ovCats[k]; });
     var required = [state.ovNome, state.ovLocal, state.ovEmail, state.ovTelefone, state.ovExp, state.ovMotivo];
-    if (isOng) { required = required.concat([state.ovNomeOrg, state.ovCnpj]); }
+    if (isOng) { required = required.concat([state.ovNomeOrg, state.ovCnpj]); } else { required.push(state.ovComoEncontrou); }
     var missing = required.some(function (v) { return !v || !String(v).trim(); }) || catSelected.length === 0 || (!isOng && !state.ovIdade);
     if (missing) {
       state.ovErrors = true;
@@ -716,7 +716,7 @@
     html += card(exp);
 
     var mais = '<label class="' + LABEL_CLS + '">' + esc(motivoLabel) + ' *<textarea data-field="ovMotivo" rows="3" class="' + AREA_CLS + '">' + esc(state.ovMotivo) + '</textarea></label>';
-    mais += '<label class="' + LABEL_CLS + '">Como você nos encontrou? (opcional)<span class="relative"><select data-field="ovComoEncontrou" class="' + INPUT_CLS + ' appearance-none pr-10"><option value="">Selecione</option>';
+    mais += '<label class="' + LABEL_CLS + '">Como você nos encontrou?' + (isOng ? ' (opcional)' : ' *') + '<span class="relative"><select data-field="ovComoEncontrou" class="' + INPUT_CLS + ' appearance-none pr-10"><option value="">Selecione</option>';
     FIND_OPTIONS.forEach(function (opt) {
       mais += '<option value="' + esc(opt) + '" ' + (state.ovComoEncontrou === opt ? 'selected' : '') + '>' + esc(opt) + '</option>';
     });
