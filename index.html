@@ -552,7 +552,8 @@
     var isOng = state.ovType === 'ong';
     var catSelected = Object.keys(state.ovCats).filter(function (k) { return state.ovCats[k]; });
     var required = [state.ovNome, state.ovLocal, state.ovEmail, state.ovTelefone, state.ovExp, state.ovMotivo];
-    if (isOng) { required = required.concat([state.ovNomeOrg, state.ovCnpj]); } else { required.push(state.ovComoEncontrou); }
+    required.push(state.ovComoEncontrou);
+    if (isOng) { required = required.concat([state.ovNomeOrg, state.ovCnpj]); }
     var missing = required.some(function (v) { return !v || !String(v).trim(); }) || catSelected.length === 0 || (!isOng && !state.ovIdade);
     var bad = {};
     var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(state.ovEmail).trim());
@@ -577,7 +578,7 @@
       formId = ONG_FORM_ID;
       expLabels = { a: 'Sim, ao menos uma experiência anterior.', b: 'Sim, algumas experiências anteriores.', c: 'Sim, muitas experiências anteriores.', d: 'Não temos nenhuma experiência anterior com outras plataformas.' };
       add(1781500597, state.ovNome);
-      add(581749298, String(state.ovCnpj).replace(/\D/g, ''));
+      add(581749298, state.ovNomeOrg);
       add(73296940, state.ovLocal);
       add(1640447617, state.ovEmail);
       add(297979220, state.ovTelefone);
@@ -662,7 +663,7 @@
     var siteLabel = isOng ? 'Site ou rede social oficial da organização (opcional)' : 'Seu site ou rede social (opcional)';
     var catLabel = isOng ? 'Em quais opções a organização melhor se encaixa?' : 'Para quais causas você quer ajudar?';
     var expLabel = isOng ? 'A organização já tem experiência com outras plataformas?' : 'Você já tem experiência como voluntário(a)?';
-    var motivoLabel = isOng ? 'O que mais chamou atenção pra se cadastrar com a gente?' : 'Por que você quer se voluntariar?';
+    var motivoLabel = isOng ? 'O que mais te chamou a atenção para se cadastrar conosco?' : 'Por que você quer se voluntariar?';
     var lastExp = isOng ? 'Não temos nenhuma experiência anterior com outras plataformas.' : 'Não possuo nenhuma experiência anterior como voluntariado.';
     var expDefs = [
       { id: 'a', label: 'Sim, ao menos uma experiência anterior.' },
@@ -696,14 +697,14 @@
     if (isOng) {
       dados += fieldText('ovNomeOrg', 'Nome da organização *', state.ovNomeOrg, 'text', 'autocomplete="organization"');
       dados += fieldText('ovCnpj', 'CNPJ (só números) *', state.ovCnpj, 'text', 'inputmode="numeric" placeholder="00000000000000"');
-      dados += fieldText('ovNome', 'Seu nome e sobrenome (quem está cadastrando) *', state.ovNome, 'text', 'autocomplete="name"');
+      dados += fieldText('ovNome', 'Nome e sobrenome *', state.ovNome, 'text', 'autocomplete="name"');
     } else {
       dados += fieldText('ovNome', 'Nome e sobrenome *', state.ovNome, 'text', 'autocomplete="name"');
       dados += fieldText('ovApelido', 'Apelido (opcional)', state.ovApelido, 'text', 'autocomplete="nickname"');
     }
-    dados += fieldText('ovLocal', 'Local (Cidade, Estado) *', state.ovLocal, 'text', 'placeholder="Ex.: São José dos Campos, SP"');
+    dados += fieldText('ovLocal', (isOng ? 'Local (Cidade, Estado ou endereço completo) *' : 'Local (Cidade, Estado) *'), state.ovLocal, 'text', 'placeholder="Ex.: São José dos Campos, SP"');
     dados += '<div class="grid gap-5 sm:grid-cols-2">' +
-      fieldText('ovEmail', 'E-mail *', state.ovEmail, 'email', 'autocomplete="email" inputmode="email"') +
+      fieldText('ovEmail', (isOng ? 'E-mail profissional *' : 'E-mail *'), state.ovEmail, 'email', 'autocomplete="email" inputmode="email"') +
       fieldText('ovTelefone', 'Número de telefone *', state.ovTelefone, 'tel', 'autocomplete="tel" inputmode="tel"') + '</div>';
     dados += fieldText('ovSite', siteLabel, state.ovSite, 'url', 'inputmode="url"');
     html += card(dados);
@@ -729,7 +730,7 @@
 
     var mais = '<label class="' + LABEL_CLS + '">' + esc(motivoLabel) + ' *<textarea data-field="ovMotivo" rows="3" class="' + AREA_CLS + '">' + esc(state.ovMotivo) + '</textarea></label>';
     if (!isOng) { mais += '<label class="' + LABEL_CLS + '">O que mais te chamou a atenção para se cadastrar conosco? (opcional)<textarea data-field="ovAtencao" rows="2" class="' + AREA_CLS + '">' + esc(state.ovAtencao) + '</textarea></label>'; }
-    mais += '<label class="' + LABEL_CLS + '">Como você nos encontrou?' + (isOng ? ' (opcional)' : ' *') + '<span class="relative"><select data-field="ovComoEncontrou" class="' + INPUT_CLS + ' appearance-none pr-10"><option value="">Selecione</option>';
+    mais += '<label class="' + LABEL_CLS + '">Como você nos encontrou? *' + '<span class="relative"><select data-field="ovComoEncontrou" class="' + INPUT_CLS + ' appearance-none pr-10"><option value="">Selecione</option>';
     FIND_OPTIONS.forEach(function (opt) {
       mais += '<option value="' + esc(opt) + '" ' + (state.ovComoEncontrou === opt ? 'selected' : '') + '>' + esc(opt) + '</option>';
     });
