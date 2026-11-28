@@ -497,7 +497,7 @@
     menuOpen: false,
     ovStage: 'closed', ovType: 'voluntario', ovErrors: false,
     ovNome: '', ovNomeOrg: '', ovCnpj: '', ovLocal: '', ovEmail: '', ovTelefone: '', ovSite: '',
-    ovCats: {}, ovExp: '', ovMotivo: '', ovComoEncontrou: '', ovFeedback: '',
+    ovCats: {}, ovExp: '', ovMotivo: '', ovAtencao: '', ovComoEncontrou: '', ovFeedback: '',
     ovCountdown: 5
   };
   var ovTimer = null;
@@ -530,7 +530,7 @@
     state.ovErrors = false;
     state.ovNome = ''; state.ovNomeOrg = ''; state.ovCnpj = ''; state.ovLocal = '';
     state.ovEmail = ''; state.ovTelefone = ''; state.ovSite = '';
-    state.ovCats = {}; state.ovExp = ''; state.ovMotivo = ''; state.ovComoEncontrou = ''; state.ovFeedback = '';
+    state.ovCats = {}; state.ovExp = ''; state.ovMotivo = ''; state.ovAtencao = ''; state.ovComoEncontrou = ''; state.ovFeedback = '';
     state.ovIdade = false;
     renderOverlay();
     document.body.style.overflow = 'hidden';
@@ -592,6 +592,7 @@
       add(1935206665, state.ovMotivo);
       add(324271424, state.ovComoEncontrou);
       add(1106309712, state.ovFeedback);
+      add(1652602141, state.ovAtencao);
       if (VOL_IDADE_ENTRY) { add(VOL_IDADE_ENTRY, VOL_IDADE_VALOR); }
     }
     var endpoint = 'https://docs.google.com/forms/d/e/' + formId + '/formResponse';
@@ -716,6 +717,7 @@
     html += card(exp);
 
     var mais = '<label class="' + LABEL_CLS + '">' + esc(motivoLabel) + ' *<textarea data-field="ovMotivo" rows="3" class="' + AREA_CLS + '">' + esc(state.ovMotivo) + '</textarea></label>';
+    if (!isOng) { mais += '<label class="' + LABEL_CLS + '">O que mais te chamou a atenção para se cadastrar conosco? (opcional)<textarea data-field="ovAtencao" rows="2" class="' + AREA_CLS + '">' + esc(state.ovAtencao) + '</textarea></label>'; }
     mais += '<label class="' + LABEL_CLS + '">Como você nos encontrou?' + (isOng ? ' (opcional)' : ' *') + '<span class="relative"><select data-field="ovComoEncontrou" class="' + INPUT_CLS + ' appearance-none pr-10"><option value="">Selecione</option>';
     FIND_OPTIONS.forEach(function (opt) {
       mais += '<option value="' + esc(opt) + '" ' + (state.ovComoEncontrou === opt ? 'selected' : '') + '>' + esc(opt) + '</option>';
